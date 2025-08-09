@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printing Shop on the Go</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .page {
+            display: none;
+            background-color: #ffffff;
+            padding: 40px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            min-height: 500px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo .icon {
+            width: 60px;
+            height: 60px;
+            background-color: #007bff;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            margin-right: 15px;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .logo p {
+            font-size: 14px;
+            margin: 0;
+            color: #888;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: #555;
+            font-weight: 300;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            padding: 18px;
+            margin: 20px auto;
+            text-align: center;
+            background-color: #007bff;
+            color: #fff;
+            font-size: 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .button-secondary {
+            background-color: #6c757d;
+        }
+
+        .button-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .button-small {
+            padding: 10px 20px;
+            font-size: 16px;
+            width: auto;
+            max-width: none;
+            margin: 0;
+        }
+
+        .form-group {
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .dropbox-area {
+            width: 80%;
+            max-width: 600px;
+            min-height: 300px;
+            margin: 20px auto;
+            border: 3px dashed #007bff;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: #999;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dropbox-area:hover {
+            background-color: #eaf6ff;
+            border-color: #0056b3;
+        }
+        
+        .dropbox-area p {
+            margin: 0;
+        }
+
+        .layout-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .layout-paper {
+            flex-grow: 1;
+            border: 1px solid #e0e0e0;
+            background-color: #fdfdfd;
+            position: relative;
+            min-height: 600px;
+            padding: 20px;
+            overflow: hidden;
+            border-radius: 8px;
+            transition: width 0.3s, height 0.3s;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .layout-paper.letter {
+            width: 700px; /* Proportional to 8.5 x 11 inches */
+            height: 900px;
+        }
+
+        .layout-paper.a4 {
+            width: 650px; /* Proportional to 210 x 297 mm */
+            height: 919px;
+        }
+
+        .layout-paper.long {
+            width: 700px; /* Proportional to 8.5 x 13 inches */
+            height: 1100px;
+        }
+
+        .layout-controls {
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .layout-controls button {
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .layout-controls button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .layout-controls input {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        .layout-controls label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: -10px;
+        }
+
+        .draggable-text, .draggable-img-container {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            border: 2px dashed transparent;
+            padding: 5px;
+            white-space: pre-wrap;
+            min-width: 50px;
+        }
+
+        .draggable-text.active, .draggable-img-container.active {
+            border-color: #007bff;
+        }
+        
+        .draggable-img-container img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        .resize-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #007bff;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            bottom: -5px;
+            right: -5px;
+            cursor: se-resize;
+            display: none;
+        }
+        
+        .draggable-img-container.active .resize-handle {
+            display: block;
+        }
+
+        .thank-you {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 50px;
+            margin-top: 100px;
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .thank-you-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .thank-you-buttons button {
+            width: 300px;
+            padding: 15px;
+            margin-bottom: 10px;
+            font-size: 18px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .admin-login {
+            text-align: center;
+        }
+
+        .admin-login input {
+            width: 300px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            border-radius: 8px;
+        }
+
+        .admin-login button {
+            width: 300px;
+            padding: 15px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            border-radius: 8px;
+        }
+
+        .admin-dashboard .job-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border: 1px solid #ccc;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+
+        .admin-dashboard .job-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .admin-dashboard .job-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .job-item-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .job-item-details span {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .admin-dashboard .print-button-container {
+            text-align: right;
+            margin-top: 30px;
+        }
+
+        .admin-dashboard .print-button-container button {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .admin-dashboard .print-button-container button:hover {
+            background-color: #218838;
+        }
+        
+        /* New styles for dynamic sections */
+        .service-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable-content, .printable-content * {
+                visibility: visible;
+            }
+            .printable-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 20mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="main-menu" class="page active">
+        <div class="header">
+            <div class="logo">
+                <div class="icon">⎙</div>
+                <div>
+                    <h1>Printing Shop</h1>
+                    <p>(On the Go)</p>
+                </div>
+            </div>
+        </div>
+        <button class="button" onclick="showPage('client-access')">Client</button>
+        <button class="button button-secondary" onclick="showPage('admin-login')">Admin</button>
+    </div>
+
+    <div id="client-access" class="page">
+        <div class="header">
+            <div class="logo">
+                <div class="icon">⎙</div>
+                <div>
+                    <h1>Printing Shop</h1>
+                    <p>(On the Go)</p>
+                </div>
+            </div>
+            <div class="page-title">(Client access)</div>
+        </div>
+        <div class="form-group">
+            <input type="text" id="client-name" placeholder="Enter Name:">
+        </div>
+        <div class="form-group">
+            <select id="paper-size">
+                <option value="" disabled selected>Select paper size</option>
+                <option value="letter">Letter</option>
+                <option value="a4">A4</option>
+                <option value="long">Long Paper</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <select id="service-type" onchange="checkServiceType()">
+                <option value="" disabled selected>Select which service</option>
+                <option value="dropbox">Drop box</option>
+                <option value="layout">Layout service</option>
+            </select>
+        </div>
+        
+        <div id="dropbox-section" class="service-section">
+            <div class="dropbox-area" ondragover="event.preventDefault();" ondrop="handleDrop(event)">
+                <p>Upload your File here</p>
+                <input type="file" id="file-upload" style="display: none;" onchange="handleFileSelect(event)">
+            </div>
+            <div class="form-group" style="max-width: 300px; margin-top: 30px;">
+                <label for="dropbox-copies">Number of Copies:</label>
+                <input type="number" id="dropbox-copies" value="1" min="1">
+            </div>
+            <button class="button" style="max-width: 300px; margin-top: 20px;" onclick="submitDropboxJob()">Print</button>
+            <div style="margin-top: 15px;">
+                <button class="button-secondary button-small" onclick="goBackToServiceSelection()">Back</button>
+            </div>
+        </div>
+        
+        <div id="layout-section" class="service-section">
+            <div class="layout-container">
+                <div id="layout-paper" class="layout-paper">
+                    </div>
+                <div class="layout-controls">
+                    <button onclick="addText()">Insert Text</button>
+                    <button onclick="addImage()">Upload Picture</button>
+                    <button onclick="insertUploadedFile()">Insert Last Uploaded File</button>
+                    <label for="font-size">Font Size</label>
+                    <input type="number" id="font-size" value="16">
+                    <label for="font-color">Font Color</label>
+                    <input type="color" id="font-color" value="#000000">
+                </div>
+            </div>
+            <div style="text-align: right; margin-top: 20px; display: flex; align-items: center; justify-content: flex-end; gap: 15px;">
+                <label for="layout-copies">Copies:</label>
+                 <input type="number" id="layout-copies" value="1" min="1" style="width: 80px; padding: 10px; font-size: 16px; border-radius: 8px;">
+                 <button class="button" style="display: inline-block; width: auto; padding: 15px 30px; margin: 0;" onclick="submitLayoutJob()">Print</button>
+            </div>
+            <div style="margin-top: 15px; width: 100%; text-align: center;">
+                <button class="button-secondary button-small" onclick="goBackToServiceSelection()">Back</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="thank-you" class="page">
+        <div class="header">
+            <div class="logo">
+                <div class="icon">⎙</div>
+                <div>
+                    <h1>Printing Shop</h1>
+                    <p>(On the Go)</p>
+                </div>
+            </div>
+        </div>
+        <div class="thank-you">
+            (Thank You)
+        </div>
+        <div class="thank-you-buttons">
+            <button class="button" onclick="showPage('client-access')">Print Again</button>
+            <button class="button button-secondary" onclick="showPage('main-menu')">Back to Main Menu</button>
+        </div>
+    </div>
+
+    <div id="admin-login" class="page">
+        <div class="header">
+            <div class="logo">
+                <div class="icon">⎙</div>
+                <div>
+                    <h1>Printing Shop</h1>
+                    <p>(On the Go)</p>
+                </div>
+            </div>
+            <div class="page-title">(Admin access)</div>
+        </div>
+        <div class="admin-login">
+            <input type="text" id="admin-username" placeholder="User name">
+            <input type="password" id="admin-password" placeholder="Password">
+            <button onclick="login()">Login</button>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="page">
+        <div class="header">
+            <div class="logo">
+                <div class="icon">⎙</div>
+                <div>
+                    <h1>Printing Shop</h1>
+                    <p>(On the Go)</p>
+                </div>
+            </div>
+            <div class="page-title">(Admin)</div>
+            <button class="button button-secondary button-small" onclick="showPage('main-menu')">Back to Main Menu</button>
+        </div>
+        <div class="job-list" id="job-list">
+            </div>
+        <div class="print-button-container">
+            <button onclick="printSelectedJobs()">PRINT</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global Firebase and application variables
+    let app, auth, db, userId;
+    let lastUploadedFile = null;
+
+    // Firebase Initialization & Authentication
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    if (Object.keys(firebaseConfig).length > 0) {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Sign in anonymously or with custom token
+        const authenticate = async () => {
+            try {
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                    await signInWithCustomToken(auth, token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase authentication error:", error);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+                console.log("Authenticated with user ID:", userId);
+                // Set up real-time listener for jobs on admin dashboard
+                if (document.getElementById('admin-dashboard').classList.contains('active')) {
+                    setupJobsListener();
+                }
+            } else {
+                console.log("No user is authenticated. Using anonymous sign-in.");
+                userId = 'anonymous'; // Fallback for unauthenticated users
+            }
+        });
+        authenticate();
+    } else {
+        console.error("Firebase config is missing. Database features will not work.");
+    }
+    
+    // Setup Firestore listener for jobs
+    function setupJobsListener() {
+        if (!db) {
+            console.error("Firestore not initialized.");
+            return;
+        }
+
+        const q = collection(db, `artifacts/${appId}/public/data/jobs`);
+        onSnapshot(q, (snapshot) => {
+            const jobsData = [];
+            snapshot.forEach(doc => {
+                jobsData.push({ id: doc.id, ...doc.data() });
+            });
+            renderJobs(jobsData);
+        }, (error) => {
+            console.error("Error fetching jobs:", error);
+        });
+    }
+
+    // Export functions to be accessible in the global scope
+    window.showPage = showPage;
+    window.checkServiceType = checkServiceType;
+    window.addText = addText;
+    window.addImage = addImage;
+    window.startDrag = startDrag;
+    window.startResize = startResize;
+    window.handleDrop = handleDrop;
+    window.handleFileSelect = handleFileSelect;
+    window.submitLayoutJob = submitLayoutJob;
+    window.submitDropboxJob = submitDropboxJob;
+    window.login = login;
+    window.printSelectedJobs = printSelectedJobs;
+    window.insertUploadedFile = insertUploadedFile;
+    window.goBackToServiceSelection = goBackToServiceSelection;
+
+    // Get all page elements to control visibility
+    const pages = document.querySelectorAll('.page');
+    
+    // Global state for drag-and-drop and resizing functionality
+    let currentDragItem = null;
+    let currentResizeItem = null;
+    let offsetX = 0;
+    let offsetY = 0;
+    let initialWidth = 0;
+    let initialHeight = 0;
+    let lastUploadedFileDataUrl = null;
+
+    // Function to show a specific page and hide others
+    function showPage(pageId) {
+        pages.forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        // Clear inputs on page change
+        document.getElementById('client-name').value = '';
+        document.getElementById('paper-size').value = '';
+        document.getElementById('service-type').value = '';
+        const layoutPaper = document.getElementById('layout-paper');
+        if (layoutPaper) layoutPaper.innerHTML = '';
+        
+        document.getElementById('dropbox-section').style.display = 'none';
+        document.getElementById('layout-section').style.display = 'none';
+        
+        // Set up the listener if we go to the admin dashboard
+        if (pageId === 'admin-dashboard') {
+            setupJobsListener();
+        }
+    }
+
+    // Function to show the service section below the dropdown
+    function checkServiceType() {
+        const serviceType = document.getElementById('service-type').value;
+        const paperSize = document.getElementById('paper-size').value;
+
+        // Hide both sections first
+        document.getElementById('dropbox-section').style.display = 'none';
+        document.getElementById('layout-section').style.display = 'none';
+
+        if (!paperSize) {
+            const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `Please select a paper size first. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+            document.getElementById('service-type').value = ''; // Reset the service type selection
+            return;
+        }
+
+        if (serviceType === 'dropbox') {
+            document.getElementById('dropbox-section').style.display = 'flex';
+        } else if (serviceType === 'layout') {
+            document.getElementById('layout-section').style.display = 'flex';
+            const layoutPaper = document.getElementById('layout-paper');
+            layoutPaper.classList.remove('letter', 'a4', 'long');
+            if (paperSize) {
+                layoutPaper.classList.add(paperSize);
+            }
+        }
+    }
+    
+    function goBackToServiceSelection() {
+        document.getElementById('service-type').value = '';
+        document.getElementById('dropbox-section').style.display = 'none';
+        document.getElementById('layout-section').style.display = 'none';
+        
+        // Clear layout canvas for a clean slate
+        document.getElementById('layout-paper').innerHTML = '';
+    }
+
+    // --- Layout Service Logic ---
+
+    // Add a new text box to the layout paper
+    function addText() {
+        const paper = document.getElementById('layout-paper');
+        const textElement = document.createElement('div');
+        textElement.className = 'draggable-text';
+        textElement.setAttribute('contenteditable', 'true');
+        textElement.style.left = '50px';
+        textElement.style.top = '50px';
+        textElement.innerText = 'New Text';
+        textElement.addEventListener('mousedown', startDrag);
+        textElement.addEventListener('focus', function() {
+            document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+            this.classList.add('active');
+        });
+        textElement.addEventListener('blur', function() {
+            this.classList.remove('active');
+        });
+        paper.appendChild(textElement);
+    }
+
+    // Add an image to the layout paper from a file upload
+    function addImage() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    insertImageToLayout(event.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+        input.click();
+    }
+    
+    // New function to insert the last uploaded file from dropbox to the layout
+    function insertUploadedFile() {
+        if (lastUploadedFileDataUrl) {
+            insertImageToLayout(lastUploadedFileDataUrl);
+        } else {
+             const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `No file has been uploaded in the Drop box service yet. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+        }
+    }
+    
+    // Helper function to insert an image into the layout
+    function insertImageToLayout(dataUrl) {
+        const paper = document.getElementById('layout-paper');
+        const imgContainer = document.createElement('div');
+        imgContainer.className = 'draggable-img-container';
+        imgContainer.style.left = '50px';
+        imgContainer.style.top = '50px';
+        imgContainer.style.width = '150px';
+        imgContainer.style.height = 'auto';
+
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '100%';
+        imgContainer.appendChild(img);
+        
+        const resizeHandle = document.createElement('div');
+        resizeHandle.className = 'resize-handle';
+        imgContainer.appendChild(resizeHandle);
+
+        imgContainer.addEventListener('mousedown', startDrag);
+        resizeHandle.addEventListener('mousedown', startResize);
+        imgContainer.addEventListener('click', () => {
+            document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+            imgContainer.classList.add('active');
+        });
+        
+        paper.appendChild(imgContainer);
+    }
+    
+    // Update font size of the active text element
+    document.getElementById('layout-section').querySelector('#font-size').addEventListener('input', function() {
+        const activeText = document.querySelector('.draggable-text.active');
+        if(activeText) {
+            activeText.style.fontSize = this.value + 'px';
+        }
+    });
+
+    // Update font color of the active text element
+    document.getElementById('layout-section').querySelector('#font-color').addEventListener('input', function() {
+        const activeText = document.querySelector('.draggable-text.active');
+        if(activeText) {
+            activeText.style.color = this.value;
+        }
+    });
+
+    // Start the drag operation for text and image elements
+    function startDrag(e) {
+        if (e.target.classList.contains('resize-handle')) {
+            return;
+        }
+        document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        currentDragItem = e.currentTarget;
+        const rect = currentDragItem.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDrag);
+    }
+    
+    // Handle the dragging motion
+    function drag(e) {
+        if (!currentDragItem) return;
+        const paperRect = document.getElementById('layout-paper').getBoundingClientRect();
+        let newLeft = e.clientX - paperRect.left - offsetX;
+        let newTop = e.clientY - paperRect.top - offsetY;
+
+        // Boundary checks
+        if (newLeft < 0) newLeft = 0;
+        if (newTop < 0) newTop = 0;
+        if (newLeft + currentDragItem.offsetWidth > paperRect.width) newLeft = paperRect.width - currentDragItem.offsetWidth;
+        if (newTop + currentDragItem.offsetHeight > paperRect.height) newTop = paperRect.height - currentDragItem.offsetHeight;
+
+        currentDragItem.style.left = `${newLeft}px`;
+        currentDragItem.style.top = `${newTop}px`;
+    }
+
+    // Stop the drag operation
+    function stopDrag() {
+        currentDragItem = null;
+        document.removeEventListener('mousemove', drag);
+        document.removeEventListener('mouseup', stopDrag);
+    }
+    
+    // Start the resize operation for images
+    function startResize(e) {
+        e.stopPropagation();
+        currentResizeItem = e.currentTarget.parentNode;
+        initialWidth = currentResizeItem.offsetWidth;
+        initialHeight = currentResizeItem.offsetHeight;
+        offsetX = e.clientX;
+        offsetY = e.clientY;
+        document.addEventListener('mousemove', doResize);
+        document.addEventListener('mouseup', stopResize);
+    }
+    
+    // Handle the resizing motion
+    function doResize(e) {
+        if (!currentResizeItem) return;
+        const width = initialWidth + (e.clientX - offsetX);
+        const height = initialHeight + (e.clientY - offsetY);
+        
+        // Maintain aspect ratio
+        const aspectRatio = initialWidth / initialHeight;
+        const newWidth = width;
+        const newHeight = newWidth / aspectRatio;
+
+        currentResizeItem.style.width = `${newWidth}px`;
+        currentResizeItem.style.height = `${newHeight}px`;
+    }
+    
+    // Stop the resize operation
+    function stopResize() {
+        currentResizeItem = null;
+        document.removeEventListener('mousemove', doResize);
+        document.removeEventListener('mouseup', stopResize);
+    }
+    
+    // --- Dropbox Logic ---
+
+    // Handle file drop into the dropbox area
+    function handleDrop(e) {
+        e.preventDefault();
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            document.getElementById('file-upload').files = e.dataTransfer.files;
+            handleFile(file);
+        }
+    }
+
+    // Handle file selection from the file input
+    function handleFileSelect(e) {
+        const file = e.target.files[0];
+        if (file) {
+            handleFile(file);
+        }
+    }
+    
+    function handleFile(file) {
+        // Use FileReader to get data URL for saving and previewing
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            lastUploadedFileDataUrl = e.target.result;
+            const dropboxArea = document.querySelector('.dropbox-area');
+            dropboxArea.innerHTML = `<p>File uploaded: ${file.name}</p>`;
+        };
+        reader.readAsDataURL(file);
+        
+        const customAlert = document.createElement('div');
+        customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+        customAlert.innerHTML = `File "${file.name}" ready to be printed. <button onclick="this.parentNode.remove()">OK</button>`;
+        document.body.appendChild(customAlert);
+    }
+
+    // Make the dropbox area clickable to open file dialog
+    document.getElementById('dropbox-section').querySelector('.dropbox-area').addEventListener('click', () => {
+        document.getElementById('file-upload').click();
+    });
+
+    // --- Submission and PDF Generation ---
+
+    // Submit a layout service job
+    async function submitLayoutJob() {
+        const clientName = document.getElementById('client-name').value;
+        const copies = document.getElementById('layout-copies').value;
+        const paperSize = document.getElementById('paper-size').value;
+        const layoutContent = document.getElementById('layout-paper').innerHTML;
+        
+        if (!clientName || !paperSize || !layoutContent) {
+             const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `Please fill in all the details and add content to the layout. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+            return;
+        }
+
+        const paper = document.getElementById('layout-paper');
+        const pdfBlob = await createPdfFromElement(paper, paperSize);
+        
+        const job = {
+            clientName: clientName,
+            service: 'layout',
+            fileName: `Layout_${clientName}.pdf`,
+            copies: parseInt(copies),
+            paperSize: paperSize,
+            data: layoutContent, // Storing the raw HTML for printing
+            createdAt: serverTimestamp()
+        };
+        
+        try {
+            const docRef = await addDoc(collection(db, `artifacts/${appId}/public/data/jobs`), job);
+            console.log("Layout job written with ID: ", docRef.id);
+        } catch (e) {
+            console.error("Error adding layout job: ", e);
+        }
+        
+        showPage('thank-you');
+    }
+
+    // Submit a dropbox service job
+    async function submitDropboxJob() {
+        const clientName = document.getElementById('client-name').value;
+        const copies = document.getElementById('dropbox-copies').value;
+        const paperSize = document.getElementById('paper-size').value;
+        
+        if (!clientName || !paperSize || !lastUploadedFileDataUrl) {
+            const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `Please enter your name, select a paper size, and upload a file. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+            return;
+        }
+
+        const job = {
+            clientName: clientName,
+            service: 'dropbox',
+            fileName: document.getElementById('file-upload').files[0].name,
+            copies: parseInt(copies),
+            paperSize: paperSize,
+            data: lastUploadedFileDataUrl, // Store file as data URL
+            createdAt: serverTimestamp()
+        };
+        
+        try {
+            const docRef = await addDoc(collection(db, `artifacts/${appId}/public/data/jobs`), job);
+            console.log("Dropbox job written with ID: ", docRef.id);
+        } catch (e) {
+            console.error("Error adding dropbox job: ", e);
+        }
+        
+        showPage('thank-you');
+    }
+
+    // Use html2canvas and jspdf to create a PDF from the layout content
+    async function createPdfFromElement(element, paperSize) {
+        const canvas = await html2canvas(element, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        
+        const paperDimensions = {
+            'letter': [215.9, 279.4], // in mm
+            'a4': [210, 297], // in mm
+            'long': [215.9, 330.2] // in mm
+        };
+        const [width, height] = paperDimensions[paperSize];
+        
+        const pdf = new jsPDF('p', 'mm', [width, height]);
+        const imgProps= pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        return pdf.output('blob');
+    }
+
+    // --- Admin Logic ---
+
+    // Login for the admin dashboard
+    function login() {
+        const username = document.getElementById('admin-username').value;
+        const password = document.getElementById('admin-password').value;
+        if (username === 'baloriodhalton' && password === '09459966897') {
+            showPage('admin-dashboard');
+        } else {
+             const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `Invalid username or password. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+        }
+    }
+
+    // Render the list of print jobs on the admin dashboard from Firestore data
+    function renderJobs(jobs) {
+        const jobList = document.getElementById('job-list');
+        jobList.innerHTML = '';
+        if (jobs.length === 0) {
+            jobList.innerHTML = '<p style="text-align: center; color: #999;">No print jobs yet.</p>';
+            return;
+        }
+
+        jobs.forEach(job => {
+            const jobItem = document.createElement('div');
+            jobItem.className = 'job-item';
+            jobItem.innerHTML = `
+                <div class="job-item-details">
+                    <span>Name: ${job.clientName}</span>
+                    <span>File: ${job.fileName}</span>
+                    <span>Copies: ${job.copies}</span>
+                    <span>Paper Size: ${job.paperSize}</span>
+                </div>
+                <input type="checkbox" data-job-id="${job.id}">
+            `;
+            jobList.appendChild(jobItem);
+        });
+    }
+
+    // Trigger the print dialog for all selected jobs
+    async function printSelectedJobs() {
+        const selectedCheckboxes = document.querySelectorAll('#job-list input[type="checkbox"]:checked');
+        if (selectedCheckboxes.length === 0) {
+            const customAlert = document.createElement('div');
+            customAlert.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black; z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);';
+            customAlert.innerHTML = `Please select at least one job to print. <button onclick="this.parentNode.remove()">OK</button>`;
+            document.body.appendChild(customAlert);
+            return;
+        }
+        
+        for (const checkbox of selectedCheckboxes) {
+            const jobId = checkbox.getAttribute('data-job-id');
+            const jobRef = doc(db, `artifacts/${appId}/public/data/jobs`, jobId);
+            const jobSnap = await getDoc(jobRef);
+            
+            if (jobSnap.exists()) {
+                const job = jobSnap.data();
+                
+                // If it's a layout job (with HTML data)
+                if (job.service === 'layout') {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.className = 'printable-content';
+                    tempDiv.innerHTML = job.data;
+                    document.body.appendChild(tempDiv);
+                    
+                    const pdfBlob = await createPdfFromElement(tempDiv, job.paperSize);
+                    const pdfUrl = URL.createObjectURL(pdfBlob);
+                    
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    iframe.src = pdfUrl;
+                    document.body.appendChild(iframe);
+                    iframe.onload = () => {
+                        iframe.contentWindow.print();
+                        URL.revokeObjectURL(pdfUrl);
+                        document.body.removeChild(iframe);
+                        document.body.removeChild(tempDiv);
+                    };
+                // If it's a dropbox job (with a data URL)
+                } else if (job.service === 'dropbox') {
+                    const fileUrl = job.data;
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    iframe.src = fileUrl;
+                    document.body.appendChild(iframe);
+                    iframe.onload = () => {
+                        iframe.contentWindow.print();
+                        URL.revokeObjectURL(fileUrl);
+                        document.body.removeChild(iframe);
+                    };
+                }
+            }
+            
+            // Delete the job from Firestore after printing
+            await deleteDoc(doc(db, `artifacts/${appId}/public/data/jobs`, jobId));
+        }
+    }
+</script>
+
+</body>
+</html>
